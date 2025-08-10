@@ -1,6 +1,6 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import './App.css'
-import { motion, useScroll, useTransform } from "motion/react"
+import { motion, useAnimation, useScroll, useTransform } from "motion/react"
 
 const App = () => {
   const { scrollYProgress } = useScroll()
@@ -18,6 +18,30 @@ const App = () => {
     setOn(prev => !prev)
     console.log(On)
   }
+
+  // To Animate One By One
+    let first=useAnimation()
+    let second=useAnimation()
+
+  useEffect(()=>{
+    async function sequence(){
+       await first.start({
+        x: 1000,
+        rotate: 360,
+        opacity: 0,
+        transition: { duration: 2 }
+      });
+      await second.start({
+        x: 1000,
+        rotate: 360,
+        opacity: 0,
+        transition: { duration: 2 }
+      });
+    }
+    sequence()
+
+  },[])
+
   return (
     <div className='container'>
       <svg
@@ -96,7 +120,6 @@ const App = () => {
           display: "flex",
           alignItems: "center",
           padding: "4px",
-          justifyContent: "flex-" + (On ? "end" : "start"),
         }}
         onClick={toggleBtn}
       >
@@ -108,8 +131,19 @@ const App = () => {
             borderRadius: "50%",
             backgroundColor: "purple",
           }}
+          animate={{
+            x: On ? 15 : 0
+          }}
+          transition={{
+            type: "spring",
+            bounce: 0.2,
+          }}
         />
       </button>
+
+        <motion.div className='seq one' animate={first}/>          
+        <motion.div className='seq two' animate={second}/>
+
     </div>
   )
 }
